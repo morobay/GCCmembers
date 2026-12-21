@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0284c7" />
+  <meta name="theme-color" content="#0284c7" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="과천영광교회" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
   <title>과천영광교회 교적 관리</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -78,19 +81,66 @@
 
     <!-- 메인 앱 화면 (로그인 후 표시) -->
     <main class="main-content" id="appView" hidden>
-      <!-- 1. 오늘 탭 (2단계 예정) -->
-      <section class="tab-panel" id="tab-today" hidden>
-        <div class="card placeholder-card">
-          <div class="placeholder-badge">2단계 예정</div>
-          <h2>오늘 탭</h2>
-          <p class="helper-text">
-            1단계(교인 탭)를 확인하신 뒤, 2단계에서 오늘 날짜·빠른 교인 찾기·메모/할 일/기도 메모장을 만들어 넣겠습니다.
-          </p>
+      <!-- 1. 오늘 탭 (2단계) -->
+      <section class="tab-panel" id="tab-today">
+        <!-- 오늘 날짜 카드 -->
+        <div class="card today-date-card">
+          <div class="today-date-label">오늘</div>
+          <div class="today-date-text" id="todayDateText">-</div>
+        </div>
+
+        <!-- 빠른 교인 찾기 -->
+        <div class="card today-search-card">
+          <h2 class="card-subtitle">교인 빠르게 찾기</h2>
+          <div class="search-box" style="margin-bottom: 0;">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="todaySearchInput"
+              placeholder="이름, 전화번호, 초성 (예: ㄱㅇㅎ)"
+              autocomplete="off"
+            />
+            <button type="button" class="btn-clear" id="btnClearTodaySearch" hidden aria-label="검색어 지우기">✕</button>
+          </div>
+          <div id="todaySearchResults" class="today-search-results" hidden></div>
+        </div>
+
+        <!-- 메모장 (메모 / 할 일 / 기도) -->
+        <div class="card memo-card">
+          <h2 class="card-subtitle">메모장</h2>
+
+          <!-- 세 갈래 탭 -->
+          <div class="memo-tabs" role="tablist" aria-label="메모 종류">
+            <button type="button" class="memo-tab active" data-memo-type="메모" role="tab" aria-selected="true">📝 메모</button>
+            <button type="button" class="memo-tab" data-memo-type="할 일" role="tab" aria-selected="false">☑️ 할 일</button>
+            <button type="button" class="memo-tab" data-memo-type="기도" role="tab" aria-selected="false">🙏 기도</button>
+          </div>
+
+          <!-- 한 줄 입력 + 쓰기 -->
+          <form id="memoForm" class="memo-input-row">
+            <label for="memoContentInput" class="sr-only">메모 내용</label>
+            <input
+              type="text"
+              id="memoContentInput"
+              placeholder="메모를 한 줄로 적어 주세요"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn btn-primary" id="btnAddMemo">쓰기</button>
+          </form>
+
+          <!-- 로딩 / 목록 / 더보기 -->
+          <div id="memoLoading" class="memo-empty" hidden>메모를 불러오는 중입니다...</div>
+          <div id="memoList" class="memo-list"></div>
+
+          <button type="button" class="btn btn-outline btn-block" id="btnMemoMore" hidden style="margin-top: 12px;">
+            더보기
+          </button>
         </div>
       </section>
 
       <!-- 2. 교인 탭 (1단계 핵심) -->
-      <section class="tab-panel" id="tab-members">
+      <section class="tab-panel" id="tab-members" hidden>
         <!-- 검색 카드 -->
         <div class="card search-card">
           <label for="memberSearchInput" class="sr-only">교인 검색</label>
@@ -143,36 +193,113 @@
         <div id="memberList" class="member-list"></div>
       </section>
 
-      <!-- 3. 설정 탭 (3단계 예정 + 1단계용 로그아웃/계정 확인) -->
+      <!-- 3. 설정 탭 (3단계) -->
       <section class="tab-panel" id="tab-settings" hidden>
+        <!-- 로그인 계정 및 권한 -->
         <div class="card">
-          <h2 class="section-title">현재 로그인 계정</h2>
-          <p class="account-info" id="settingsUserInfo">-</p>
-          <p class="helper-text">
-            로그아웃하시면 이 기기에 임시로 저장된 교인 정보와 로그인 기록이 모두 깨끗하게 지워집니다.
-          </p>
-          <button type="button" class="btn btn-danger btn-lg btn-block" id="btnLogout">
-            로그아웃
+          <h2 class="section-title">로그인 계정</h2>
+          <div class="account-box">
+            <div class="account-main">
+              <strong id="settingsUserName">-</strong>
+              <span class="badge" id="settingsUserRole">-</span>
+            </div>
+            <div class="account-email" id="settingsUserEmail">-</div>
+          </div>
+
+          <div class="sync-row">
+            <span class="sync-status" id="syncStatusText">동기화 대기 중</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnSettingsRefresh">
+              ↻ 지금 새로 고침
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-outline btn-block" id="btnOpenUserMgmt" style="margin-top: 12px;">
+            👤 사용자 관리 (허용 계정 설정)
           </button>
         </div>
 
-        <div class="card placeholder-card">
-          <div class="placeholder-badge">3단계 예정</div>
-          <h3>추가될 설정 기능</h3>
+        <!-- 화면 스타일 4가지 고르기 -->
+        <div class="card">
+          <h2 class="section-title">화면 스타일</h2>
+          <p class="helper-text">눈에 편한 색상 스타일을 골라 보세요.</p>
+          <div class="theme-grid" id="themeGrid">
+            <button type="button" class="theme-option" data-theme-choice="classic">
+              <span class="theme-swatch swatch-classic"></span>
+              <span class="theme-name">클래식</span>
+              <span class="theme-desc">차분한 와인·남색</span>
+            </button>
+            <button type="button" class="theme-option" data-theme-choice="fresh">
+              <span class="theme-swatch swatch-fresh"></span>
+              <span class="theme-name">산뜻</span>
+              <span class="theme-desc">파랑·분홍</span>
+            </button>
+            <button type="button" class="theme-option active" data-theme-choice="sky">
+              <span class="theme-swatch swatch-sky"></span>
+              <span class="theme-name">하늘 (기본)</span>
+              <span class="theme-desc">흰 바탕 하늘색</span>
+            </button>
+            <button type="button" class="theme-option" data-theme-choice="sun">
+              <span class="theme-swatch swatch-sun"></span>
+              <span class="theme-name">햇살</span>
+              <span class="theme-desc">흰 바탕 노랑</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 홈 화면에 설치하는 방법 안내 -->
+        <div class="card">
+          <h2 class="section-title">홈 화면에 앱처럼 설치하기</h2>
           <p class="helper-text">
-            3단계에서 사용자 관리, 화면 스타일 4가지 고르기(클래식·산뜻·하늘·햇살), 빠른 화면 캐시, 홈 화면 설치 안내가 추가됩니다.
+            스마트폰 바탕화면에 아이콘을 만들어 두면, 매번 주소를 찾지 않고 한 번 눌러 바로 열 수 있습니다.
           </p>
+
+          <button type="button" class="btn btn-primary btn-block" id="btnInstallPwa" hidden style="margin-bottom: 14px;">
+            📲 홈 화면에 바로 설치하기
+          </button>
+
+          <div class="guide-box">
+            <h3>아이폰 (사파리 브라우저)</h3>
+            <ol class="guide-steps">
+              <li>이 화면을 <strong>사파리(Safari)</strong>로 엽니다.</li>
+              <li>화면 맨 아래 가운데의 <strong>공유 버튼</strong>(네모 상자에서 위쪽 화살표가 나온 모양)을 누릅니다.</li>
+              <li>나타난 메뉴를 아래로 내려 <strong>[홈 화면에 추가]</strong>를 누릅니다.</li>
+              <li>오른쪽 위 <strong>[추가]</strong>를 누르면 홈 화면에 아이콘이 생깁니다.</li>
+            </ol>
+          </div>
+
+          <div class="guide-box" style="margin-top: 12px;">
+            <h3>안드로이드 폰 (크롬 브라우저)</h3>
+            <ol class="guide-steps">
+              <li>이 화면을 <strong>크롬(Chrome)</strong>으로 엽니다.</li>
+              <li>화면 오른쪽 위 <strong>점 세 개(⋮) 메뉴</strong>를 누릅니다.</li>
+              <li>메뉴에서 <strong>[홈 화면에 추가]</strong> 또는 <strong>[앱 설치]</strong>를 누릅니다.</li>
+              <li>확인 창에서 <strong>[추가]</strong>(또는 <strong>[설치]</strong>)를 누르면 홈 화면에 아이콘이 생깁니다.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- 로그아웃 & 기기 저장 안내 -->
+        <div class="card">
+          <h2 class="section-title">보안 및 로그아웃</h2>
+          <p class="helper-text">
+            이 앱은 빠르게 열리도록 교인 명단을 이 기기(폰·컴퓨터)에 임시로 저장해 둡니다.<br />
+            공용 컴퓨터에서 사용하셨거나 기기를 다른 분께 빌려주실 때는 꼭 <strong>로그아웃</strong>해 주세요.
+            로그아웃을 누르면 <strong>이 기기에 저장된 교인 정보와 메모가 즉시 모두 삭제</strong>됩니다.
+          </p>
+          <button type="button" class="btn btn-danger btn-lg btn-block" id="btnLogout">
+            로그아웃 (기기 내 정보 모두 삭제)
+          </button>
         </div>
       </section>
     </main>
 
     <!-- 하단 탭 3개 -->
     <nav class="bottom-nav" id="bottomNav" hidden aria-label="하단 메뉴">
-      <button type="button" class="nav-item" data-tab="today">
+      <button type="button" class="nav-item active" data-tab="today">
         <span class="nav-icon" aria-hidden="true">📅</span>
         <span class="nav-label">오늘</span>
       </button>
-      <button type="button" class="nav-item active" data-tab="members">
+      <button type="button" class="nav-item" data-tab="members">
         <span class="nav-icon" aria-hidden="true">👥</span>
         <span class="nav-label">교인</span>
       </button>
@@ -357,6 +484,47 @@
           <button type="submit" class="btn btn-primary" id="btnSaveFamily">가족으로 묶기</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- 사용자 관리 모달 (3단계) -->
+  <div class="modal-backdrop" id="userMgmtModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="userMgmtTitle">
+      <div class="modal-header">
+        <h2 id="userMgmtTitle">사용자 관리</h2>
+        <button type="button" class="btn-close-modal" data-close-modal="userMgmtModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body form-stack">
+        <p class="helper-text" style="margin-bottom: 4px;">
+          여기에 등록된 이메일 계정만 이 앱에 로그인할 수 있습니다. (구글 시트 '사용자' 탭과 바로 연결됩니다.)
+        </p>
+
+        <div id="userAdminNotice" class="alert-info" hidden>
+          현재 계정은 <strong>일반</strong> 권한입니다. 사용자 추가·삭제는 <strong>관리자</strong> 계정으로 로그인해야 할 수 있습니다.
+        </div>
+
+        <form id="userAddForm" class="user-add-box" hidden>
+          <h3 style="margin: 0 0 10px; font-size: 17px;">새 사용자 추가 / 권한 수정</h3>
+          <div class="form-stack" style="gap: 10px;">
+            <input type="email" id="uEmail" placeholder="이메일 (예: staff@gmail.com)" required />
+            <div class="form-row-2">
+              <input type="text" id="uName" placeholder="이름 (예: 김전도사)" required />
+              <select id="uRole">
+                <option value="일반">일반</option>
+                <option value="관리자">관리자</option>
+              </select>
+            </div>
+            <div id="userFormError" class="alert-error" hidden></div>
+            <button type="submit" class="btn btn-primary btn-block" id="btnSaveUser">사용자 저장</button>
+          </div>
+        </form>
+
+        <div>
+          <h3 style="margin: 0 0 10px; font-size: 17px;">등록된 사용자 목록</h3>
+          <div id="userListLoading" class="memo-empty" hidden>불러오는 중...</div>
+          <div id="userList" class="user-list"></div>
+        </div>
+      </div>
     </div>
   </div>
 

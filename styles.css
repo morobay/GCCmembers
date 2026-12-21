@@ -24,6 +24,60 @@
   --radius: 18px;
 }
 
+/* 클래식: 차분한 와인·남색 */
+[data-theme="classic"] {
+  --bg: #f7f5f4;
+  --surface: #ffffff;
+  --surface-soft: #f5eff1;
+  --primary: #27375c;
+  --primary-dark: #7a263a;
+  --primary-soft: #f3e4e8;
+  --accent: #8c2d44;
+  --text: #1a1f2e;
+  --text-muted: #525866;
+  --border: #dfd6da;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --success: #15803d;
+  --shadow: 0 4px 16px rgba(39, 55, 92, 0.09);
+}
+
+/* 산뜻: 파랑·분홍 */
+[data-theme="fresh"] {
+  --bg: #f7f9ff;
+  --surface: #ffffff;
+  --surface-soft: #fff1f5;
+  --primary: #2563eb;
+  --primary-dark: #db2777;
+  --primary-soft: #fce7f3;
+  --accent: #ec4899;
+  --text: #111827;
+  --text-muted: #4b5563;
+  --border: #e5d8f0;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --success: #15803d;
+  --shadow: 0 4px 16px rgba(37, 99, 235, 0.08);
+}
+
+/* 햇살: 흰 바탕 노랑 */
+[data-theme="sun"] {
+  --bg: #fffdf5;
+  --surface: #ffffff;
+  --surface-soft: #fef9e7;
+  --primary: #d97706;
+  --primary-dark: #92400e;
+  --primary-soft: #fef3c7;
+  --accent: #f59e0b;
+  --text: #1c1917;
+  --text-muted: #57534e;
+  --border: #f3e0b0;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --success: #15803d;
+  --shadow: 0 4px 16px rgba(217, 119, 6, 0.09);
+}
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -791,4 +845,387 @@ html, body {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   max-width: 90vw;
   text-align: center;
+}
+
+/* ==================== 2단계: 오늘 탭 스타일 ==================== */
+.today-date-card {
+  background: linear-gradient(135deg, var(--primary-soft) 0%, var(--surface) 100%);
+  border-color: var(--border);
+  padding: 18px 20px;
+}
+
+.today-date-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin-bottom: 4px;
+}
+
+.today-date-text {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.card-subtitle {
+  margin: 0 0 12px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.today-search-results {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.today-search-results .member-card {
+  box-shadow: none;
+  background: var(--surface-soft);
+  padding: 12px 14px;
+}
+
+/* 메모장 세 갈래 탭 */
+.memo-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.memo-tab {
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.memo-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+/* 메모 한 줄 입력 */
+.memo-input-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.memo-input-row input {
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 14px;
+  font-size: 17px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--text);
+  font-family: inherit;
+}
+
+.memo-input-row input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.memo-input-row .btn {
+  min-width: 78px;
+  min-height: 50px;
+  padding: 0 18px;
+}
+
+/* 메모 목록 */
+.memo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.memo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.memo-item.is-done {
+  opacity: 0.68;
+}
+
+.memo-check-btn {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  margin-top: 1px;
+  border-radius: 10px;
+  border: 2px solid var(--primary);
+  background: #ffffff;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.memo-check-btn.checked {
+  background: var(--primary);
+}
+
+.memo-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.memo-item-text {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.memo-item.is-done .memo-item-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.memo-item-date {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.memo-delete-btn {
+  flex: 0 0 auto;
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.memo-delete-btn:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.memo-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 24px 12px;
+  font-size: 16px;
+}
+
+/* ==================== 3단계: 설정 탭 & 사용자 관리 스타일 ==================== */
+.account-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.account-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.account-email {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.sync-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sync-status {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.btn-sm {
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 15px;
+}
+
+/* 화면 스타일 4가지 선택 */
+.theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-option.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.theme-swatch {
+  width: 44px;
+  height: 16px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+.swatch-classic {
+  background: linear-gradient(90deg, #27375c 50%, #8c2d44 50%);
+}
+
+.swatch-fresh {
+  background: linear-gradient(90deg, #2563eb 50%, #ec4899 50%);
+}
+
+.swatch-sky {
+  background: linear-gradient(90deg, #0284c7 55%, #e0f2fe 55%);
+  border: 1px solid #bae6fd;
+}
+
+.swatch-sun {
+  background: linear-gradient(90deg, #f59e0b 55%, #fef3c7 55%);
+  border: 1px solid #fde68a;
+}
+
+.theme-name {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.theme-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* 홈 화면 설치 안내 */
+.guide-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.guide-box h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.guide-steps {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+.guide-steps li + li {
+  margin-top: 4px;
+}
+
+/* 사용자 관리 모달 */
+.alert-info {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+}
+
+.user-add-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.user-add-box input,
+.user-add-box select {
+  width: 100%;
+  font-size: 16px;
+  padding: 11px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+  font-family: inherit;
+}
+
+.user-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.user-row-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.user-row-name {
+  font-size: 17px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.user-row-email {
+  font-size: 14px;
+  color: var(--text-muted);
+  word-break: break-all;
 }

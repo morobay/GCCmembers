@@ -8,5 +8,5 @@
  */
 window.APP_CONFIG = {
   CHURCH_NAME: '과천영광교회',
-  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyViql0HkW1kybcSVVg6285GkSar9dJgAjeBo2ssXGNrJyJfjeu0Xxv90jH2XLKnmuXXw/exec'
+  SCRIPT_URL: ''
 };
