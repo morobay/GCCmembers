@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="sky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="과천영광교회" />
+  <title>과천영광교회 교적 관리</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 교회 이름 헤더 -->
+    <header class="app-header">
+      <div class="header-main">
+        <h1 class="church-title" id="churchTitle">과천영광교회</h1>
+        <p class="church-subtitle">교적 관리</p>
+      </div>
+      <div class="header-actions" id="headerActions" hidden>
+        <button type="button" class="btn-icon-text" id="btnQuickRefresh" aria-label="새로 고침">
+          ↻ 새로고침
+        </button>
+      </div>
+    </header>
+
+    <!-- 로그인 화면 (허락된 사용자만 접근) -->
+    <main class="main-content" id="loginView">
+      <section class="card login-card">
+        <h2 class="section-title">로그인</h2>
+        <p class="helper-text">
+          사용자 시트에 등록된 이메일과 교회 전용 비밀번호를 입력해 주세요.
+        </p>
+
+        <form id="loginForm" class="form-stack" novalidate>
+          <div class="form-group" id="scriptUrlGroup">
+            <label for="inputScriptUrl">연결 주소 (구글 앱스 스크립트 웹 앱 URL)</label>
+            <input
+              type="url"
+              id="inputScriptUrl"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              autocomplete="off"
+            />
+            <small class="field-hint">처음 한 번만 입력하면 이 기기에 기억됩니다.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="inputEmail">이메일</label>
+            <input
+              type="email"
+              id="inputEmail"
+              placeholder="example@gmail.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="inputPassword">교회 비밀번호</label>
+            <input
+              type="password"
+              id="inputPassword"
+              placeholder="비밀번호를 입력하세요"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <div id="loginError" class="alert-error" hidden></div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="btnLoginSubmit">
+            들어가기
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- 메인 앱 화면 (로그인 후 표시) -->
+    <main class="main-content" id="appView" hidden>
+      <!-- 1. 오늘 탭 (2단계 예정) -->
+      <section class="tab-panel" id="tab-today" hidden>
+        <div class="card placeholder-card">
+          <div class="placeholder-badge">2단계 예정</div>
+          <h2>오늘 탭</h2>
+          <p class="helper-text">
+            1단계(교인 탭)를 확인하신 뒤, 2단계에서 오늘 날짜·빠른 교인 찾기·메모/할 일/기도 메모장을 만들어 넣겠습니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. 교인 탭 (1단계 핵심) -->
+      <section class="tab-panel" id="tab-members">
+        <!-- 검색 카드 -->
+        <div class="card search-card">
+          <label for="memberSearchInput" class="sr-only">교인 검색</label>
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="memberSearchInput"
+              placeholder="이름, 전화번호, 초성 검색 (예: ㄱㅇㅎ)"
+              autocomplete="off"
+            />
+            <button type="button" class="btn-clear" id="btnClearSearch" hidden aria-label="검색어 지우기">✕</button>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn btn-outline" id="btnToggleAllMembers">
+              전체 명단
+            </button>
+            <button type="button" class="btn btn-outline" id="btnOpenFamilyModal">
+              가족 등록
+            </button>
+            <button type="button" class="btn btn-primary" id="btnAddMember">
+              + 교인 추가
+            </button>
+          </div>
+        </div>
+
+        <!-- 목록 상태 바 -->
+        <div class="list-header">
+          <h2 class="list-title" id="memberListTitle">최근 등록한 교인</h2>
+          <span class="list-count" id="memberListCount">0명</span>
+        </div>
+
+        <!-- 상태 필터 (전체 명단 보기일 때 유용) -->
+        <div class="filter-chips" id="statusFilterRow">
+          <button type="button" class="chip active" data-status="전체">전체</button>
+          <button type="button" class="chip" data-status="현재 교인">현재 교인</button>
+          <button type="button" class="chip" data-status="새가족">새가족</button>
+          <button type="button" class="chip" data-status="장기결석">장기결석</button>
+          <button type="button" class="chip" data-status="이명">이명</button>
+          <button type="button" class="chip" data-status="별세">별세</button>
+        </div>
+
+        <!-- 로딩 표시 -->
+        <div id="memberLoading" class="card status-card" hidden>
+          <p>교인 명단을 불러오는 중입니다...</p>
+        </div>
+
+        <!-- 교인 목록 -->
+        <div id="memberList" class="member-list"></div>
+      </section>
+
+      <!-- 3. 설정 탭 (3단계 예정 + 1단계용 로그아웃/계정 확인) -->
+      <section class="tab-panel" id="tab-settings" hidden>
+        <div class="card">
+          <h2 class="section-title">현재 로그인 계정</h2>
+          <p class="account-info" id="settingsUserInfo">-</p>
+          <p class="helper-text">
+            로그아웃하시면 이 기기에 임시로 저장된 교인 정보와 로그인 기록이 모두 깨끗하게 지워집니다.
+          </p>
+          <button type="button" class="btn btn-danger btn-lg btn-block" id="btnLogout">
+            로그아웃
+          </button>
+        </div>
+
+        <div class="card placeholder-card">
+          <div class="placeholder-badge">3단계 예정</div>
+          <h3>추가될 설정 기능</h3>
+          <p class="helper-text">
+            3단계에서 사용자 관리, 화면 스타일 4가지 고르기(클래식·산뜻·하늘·햇살), 빠른 화면 캐시, 홈 화면 설치 안내가 추가됩니다.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 하단 탭 3개 -->
+    <nav class="bottom-nav" id="bottomNav" hidden aria-label="하단 메뉴">
+      <button type="button" class="nav-item" data-tab="today">
+        <span class="nav-icon" aria-hidden="true">📅</span>
+        <span class="nav-label">오늘</span>
+      </button>
+      <button type="button" class="nav-item active" data-tab="members">
+        <span class="nav-icon" aria-hidden="true">👥</span>
+        <span class="nav-label">교인</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="settings">
+        <span class="nav-icon" aria-hidden="true">⚙️</span>
+        <span class="nav-label">설정</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 교인 상세 모달 -->
+  <div class="modal-backdrop" id="memberDetailModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="detailName">
+      <div class="modal-header">
+        <h2 id="detailName">교인 상세</h2>
+        <button type="button" class="btn-close-modal" data-close-modal="memberDetailModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" id="memberDetailBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger-outline" id="btnDeleteMember">삭제</button>
+        <button type="button" class="btn btn-primary" id="btnEditMember">수정</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 교인 추가/수정 모달 -->
+  <div class="modal-backdrop" id="memberFormModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="memberFormTitle">
+      <div class="modal-header">
+        <h2 id="memberFormTitle">교인 추가</h2>
+        <button type="button" class="btn-close-modal" data-close-modal="memberFormModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="memberForm" class="modal-body form-stack">
+        <input type="hidden" id="fMemberId" />
+
+        <div class="form-group">
+          <label for="fName">이름 *</label>
+          <input type="text" id="fName" required placeholder="예: 김은혜" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="fGender">성별</label>
+            <select id="fGender">
+              <option value="">선택</option>
+              <option value="남">남</option>
+              <option value="여">여</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fBirth">생년월일</label>
+            <input type="date" id="fBirth" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fPhone">연락처</label>
+          <input type="tel" id="fPhone" placeholder="예: 010-1234-5678" />
+        </div>
+
+        <div class="form-group">
+          <label for="fAddress">주소</label>
+          <input type="text" id="fAddress" placeholder="예: 경기도 과천시 ..." />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="fPosition">직분</label>
+            <input type="text" id="fPosition" list="positionSuggestions" placeholder="예: 집사, 권사, 성도" />
+            <datalist id="positionSuggestions">
+              <option value="목사"></option>
+              <option value="전도사"></option>
+              <option value="장로"></option>
+              <option value="권사"></option>
+              <option value="안수집사"></option>
+              <option value="집사"></option>
+              <option value="성도"></option>
+              <option value="청년"></option>
+              <option value="학생"></option>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label for="fBaptism">세례 여부</label>
+            <select id="fBaptism">
+              <option value="">선택</option>
+              <option value="세례">세례</option>
+              <option value="유아세례">유아세례</option>
+              <option value="입교">입교</option>
+              <option value="학습">학습</option>
+              <option value="미세례">미세례</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="fRegDate">등록일</label>
+            <input type="date" id="fRegDate" />
+          </div>
+          <div class="form-group">
+            <label for="fStatus">상태</label>
+            <select id="fStatus">
+              <option value="현재 교인">현재 교인</option>
+              <option value="새가족">새가족</option>
+              <option value="장기결석">장기결석</option>
+              <option value="이명">이명</option>
+              <option value="별세">별세</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="fFamilyId">세대 번호</label>
+            <input type="text" id="fFamilyId" placeholder="예: F001 (비워두면 미지정)" />
+          </div>
+          <div class="form-group">
+            <label for="fFamilyRel">세대 관계</label>
+            <input type="text" id="fFamilyRel" list="relationSuggestions" placeholder="예: 세대주, 배우자, 자녀" />
+            <datalist id="relationSuggestions">
+              <option value="세대주"></option>
+              <option value="배우자"></option>
+              <option value="자녀"></option>
+              <option value="부"></option>
+              <option value="모"></option>
+              <option value="형제·자매"></option>
+              <option value="기타"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fMemo">메모</label>
+          <textarea id="fMemo" rows="3" placeholder="심방 내용이나 참고할 사항을 적어 주세요."></textarea>
+        </div>
+
+        <div id="memberFormError" class="alert-error" hidden></div>
+
+        <div class="modal-footer sticky-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="memberFormModal">취소</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveMember">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 가족 등록 모달 -->
+  <div class="modal-backdrop" id="familyModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="familyModalTitle">
+      <div class="modal-header">
+        <h2 id="familyModalTitle">가족 등록 (같은 세대로 묶기)</h2>
+        <button type="button" class="btn-close-modal" data-close-modal="familyModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="familyForm" class="modal-body form-stack">
+        <p class="helper-text">
+          같은 가족으로 묶을 교인을 선택하고, 각자의 세대 관계(세대주, 배우자, 자녀 등)를 적어 주세요.
+        </p>
+
+        <div class="form-group">
+          <label for="familyIdMode">세대 번호 지정</label>
+          <select id="familyIdMode">
+            <option value="NEW">새 세대 번호 자동 만들기 (추천)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="familySearchInput">가족에 넣을 교인 찾기</label>
+          <input type="search" id="familySearchInput" placeholder="이름이나 초성으로 검색 (예: ㄱㅇㅎ)" autocomplete="off" />
+        </div>
+
+        <div id="familyCandidateList" class="family-candidate-list"></div>
+
+        <div id="familySelectedSection" class="family-selected-box">
+          <h3>선택된 가족 (<span id="familySelectedCount">0</span>명)</h3>
+          <div id="familySelectedList" class="family-selected-list"></div>
+        </div>
+
+        <div id="familyFormError" class="alert-error" hidden></div>
+
+        <div class="modal-footer sticky-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="familyModal">취소</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveFamily">가족으로 묶기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
